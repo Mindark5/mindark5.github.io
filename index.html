@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emmanuel Matthew | Interactive Portfolio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        // warm-bg remains for utility, but body uses CSS gradient
+                        'warm-bg': '#FDFBF7', 
+                        'text-main': '#2D3748',
+                        'text-muted': '#718096',
+                        'accent-primary': '#C05621', /* Burnt Orange for creative spark */
+                        'accent-secondary': '#2C5282', /* Deep Blue for trust/tech */
+                        'card-bg': '#FFFFFF'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* UPDATED: Apply subtle gradient to the body */
+        body { 
+            background: linear-gradient(135deg, #FDFBF7 0%, #FAF7F2 100%); 
+            background-attachment: fixed; /* Optional: Makes gradient stay put on scroll */
+            color: #2D3748; 
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            height: 350px;
+            max-height: 400px;
+            margin: 0 auto;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        .nav-link {
+            position: relative;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -2px;
+            left: 0;
+            background-color: #C05621;
+            transition: width 0.3s;
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        /* Hide scrollbar for clean horizontal scroll if needed */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Ensure sections with explicit solid backgrounds are updated or removed */
+        .bg-white { background-color: #FFFFFF; } /* Keep cards and certain sections solid white for contrast */
+        .bg-warm-bg { /* Let background show through if it's the main body gradient */
+             background-color: transparent; 
+        }
+    </style>
+    <!-- Chosen Palette: Warm Professional (Cream/Off-White Background Gradient, Dark Slate Text, Burnt Orange Accent) -->
+    <!-- Application Structure Plan:
+         1. Hero Section: Immediate identification, value prop, and contact.
+         2. About & Approach: Qualitative summary converted into a narrative flow.
+         3. Skill DNA (Interactive): A Radar Chart to visually demonstrate the balance between Creativity, Strategy, and Tech.
+         4. Experience Timeline: A clean, vertical layout to parse the internship experience.
+         5. Digital Bookshelf (Projects): Cards for the Medium articles/Google Docs.
+         6. Tool Stack: Simple grid for software proficiency.
+         This structure moves from "Who I am" to "What I can do" to "What I have done", facilitating a logical user journey.
+    -->
+    <!-- Visualization & Content Choices:
+         - Profile Summary -> Text Block with highlighted keywords -> Easy scanning.
+         - Core Skills -> Chart.js Radar Chart -> Visualizing the "shape" of the talent (e.g., high Storytelling, solid SEO).
+         - Experience -> Vertical Timeline -> Clear chronological flow.
+         - Projects -> Grid Cards -> Visual thumbnails for text-heavy work.
+         - Tools -> Icon/Text Grid -> Quick verification of technical fit.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="font-sans antialiased selection:bg-accent-primary selection:text-white">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 bg-white/90 backdrop-blur-sm border-b border-gray-200">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex-shrink-0 flex items-center">
+                    <span class="font-playfair text-2xl font-bold text-text-main">Emmanuel Matthew</span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#home" class="nav-link text-text-main hover:text-accent-primary px-3 py-2 text-sm font-medium transition-colors">Home</a>
+                    <a href="#about" class="nav-link text-text-main hover:text-accent-primary px-3 py-2 text-sm font-medium transition-colors">About</a>
+                    <a href="#skills" class="nav-link text-text-main hover:text-accent-primary px-3 py-2 text-sm font-medium transition-colors">Skills</a>
+                    <a href="#projects" class="nav-link text-text-main hover:text-accent-primary px-3 py-2 text-sm font-medium transition-colors">Work</a>
+                    <a href="#contact" class="nav-link text-text-main hover:text-accent-primary px-3 py-2 text-sm font-medium transition-colors">Contact</a>
+                </div>
+                <!-- Mobile menu button -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-text-main hover:text-accent-primary focus:outline-none">
+                        <span class="text-2xl">☰</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-gray-200">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#home" class="block px-3 py-2 text-base font-medium text-text-main hover:bg-gray-50">Home</a>
+                <a href="#about" class="block px-3 py-2 text-base font-medium text-text-main hover:bg-gray-50">About</a>
+                <a href="#skills" class="block px-3 py-2 text-base font-medium text-text-main hover:bg-gray-50">Skills</a>
+                <a href="#projects" class="block px-3 py-2 text-base font-medium text-text-main hover:bg-gray-50">Work</a>
+                <a href="#contact" class="block px-3 py-2 text-base font-medium text-text-main hover:bg-gray-50">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="pt-32 pb-20 md:pt-40 md:pb-28 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+            <div>
+                <div class="inline-block px-3 py-1 mb-4 text-xs font-semibold tracking-wider text-accent-primary uppercase bg-orange-100 rounded-full">
+                    Available for Opportunities
+                </div>
+                <h1 class="font-serif text-4xl md:text-6xl font-bold text-text-main leading-tight mb-6">
+                    Turning ideas into <span class="text-accent-primary">clear, engaging copy.</span>
+                </h1>
+                <p class="text-lg text-text-muted mb-8 max-w-lg leading-relaxed">
+                    I am <span class="font-semibold text-text-main">Emmanuel Matthew</span>, a creative Copywriter & Content Developer based in Abuja. I help tech-focused brands communicate their value through storytelling and strategy.
+                </p>
+                <div class="flex flex-wrap gap-4">
+                    <a href="#projects" class="px-8 py-3 bg-text-main text-white font-medium rounded-lg hover:bg-accent-primary transition-colors shadow-lg">
+                        View My Work
+                    </a>
+                    <a href="#contact" class="px-8 py-3 bg-white border border-gray-300 text-text-main font-medium rounded-lg hover:bg-gray-50 transition-colors">
+                        Contact Me
+                    </a>
+                </div>
+            </div>
+            <div class="hidden md:block relative">
+                <!-- Abstract visual representation of writing/structure -->
+                <div class="absolute top-0 right-0 w-72 h-72 bg-orange-100 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
+                <div class="absolute top-0 right-20 w-72 h-72 bg-blue-100 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-2000"></div>
+                <div class="relative z-10 glass-card p-8 rounded-2xl transform rotate-2 hover:rotate-0 transition-transform duration-500">
+                    <h3 class="font-serif text-xl font-bold mb-4">Current Focus</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-start">
+                            <span class="text-accent-primary mr-3 text-xl">✍️</span>
+                            <div>
+                                <h4 class="font-bold text-sm">Copywriting</h4>
+                                <p class="text-xs text-text-muted">Persuasive content for digital audiences.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <span class="text-accent-secondary mr-3 text-xl">🚀</span>
+                            <div>
+                                <h4 class="font-bold text-sm">Tech Education</h4>
+                                <p class="text-xs text-text-muted">Making complex topics accessible.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <span class="text-accent-primary mr-3 text-xl">📈</span>
+                            <div>
+                                <h4 class="font-bold text-sm">SEO & Strategy</h4>
+                                <p class="text-xs text-text-muted">Driving awareness and conversion.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-20 bg-white">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="font-serif text-3xl font-bold text-text-main mb-4">About Me</h2>
+                <div class="w-16 h-1 bg-accent-primary mx-auto rounded"></div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Context column -->
+                <div class="md:col-span-2 space-y-6">
+                    <p class="text-lg leading-relaxed text-text-main">
+                        <span class="text-4xl float-left mr-2 font-serif text-accent-primary">H</span>ello! I'm a results-driven Copywriter with a passion for bridging the gap between complex ideas and human understanding. My background in <span class="font-semibold">International Relations</span> has gifted me a unique perspective on communication, diplomacy, and understanding diverse audiences.
+                    </p>
+                    <p class="text-text-muted leading-relaxed">
+                        Currently, I work within the <strong>Tech Education</strong> space, crafting educational and promotional content that doesn't just sell, but informs. I believe that great copy isn't just about clever words—it's about empathy, strategy, and clarity.
+                    </p>
+                    <div class="grid grid-cols-2 gap-4 pt-4">
+                        <div class="p-4 bg-warm-bg rounded-lg border border-gray-100">
+                            <h4 class="font-bold text-accent-primary mb-1">Passionate About</h4>
+                            <p class="text-sm text-text-muted">Marketing, Communication, Personal Development</p>
+                        </div>
+                        <div class="p-4 bg-warm-bg rounded-lg border border-gray-100">
+                            <h4 class="font-bold text-accent-secondary mb-1">Soft Skills</h4>
+                            <p class="text-sm text-text-muted">Intuitive Storytelling, Adaptability, Continuous Learning</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tools Column -->
+                <div class="bg-warm-bg p-6 rounded-xl border border-gray-100">
+                    <h3 class="font-serif text-xl font-bold mb-6 border-b border-gray-200 pb-2">Tools & Tech</h3>
+                    <p class="text-sm text-text-muted mb-4">The digital stack I use to bring ideas to life:</p>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="flex items-center p-2 bg-white rounded shadow-sm">
+                            <span class="text-blue-500 mr-2">●</span> <span class="text-sm font-medium">Google Docs</span>
+                        </div>
+                        <div class="flex items-center p-2 bg-white rounded shadow-sm">
+                            <span class="text-purple-500 mr-2">●</span> <span class="text-sm font-medium">Canva</span>
+                        </div>
+                        <div class="flex items-center p-2 bg-white rounded shadow-sm">
+                            <span class="text-green-500 mr-2">●</span> <span class="text-sm font-medium">ChatGPT</span>
+                        </div>
+                        <div class="flex items-center p-2 bg-white rounded shadow-sm">
+                            <span class="text-gray-800 mr-2">●</span> <span class="text-sm font-medium">Notion</span>
+                        </div>
+                        <div class="flex items-center p-2 bg-white rounded shadow-sm">
+                            <span class="text-pink-500 mr-2">●</span> <span class="text-sm font-medium">Luma</span>
+                        </div>
+                        <div class="flex items-center p-2 bg-white rounded shadow-sm">
+                            <span class="text-blue-600 mr-2">●</span> <span class="text-sm font-medium">Trello</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Skills Visualization -->
+    <section id="skills" class="py-20 bg-warm-bg border-t border-gray-200">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                
+                <!-- Chart Area -->
+                <div class="order-2 lg:order-1">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                        <div class="chart-container">
+                            <canvas id="skillsChart"></canvas>
+                        </div>
+                        <div class="text-center mt-4 text-xs text-text-muted">
+                            * Visual representation of relative proficiency & focus areas
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Text Area -->
+                <div class="order-1 lg:order-2">
+                    <h2 class="font-serif text-3xl font-bold text-text-main mb-6">Skill Profile</h2>
+                    <p class="text-text-muted mb-8">
+                        My expertise lies at the intersection of creative writing and strategic marketing. Use the buttons below to filter my core competencies.
+                    </p>
+                    
+                    <div class="flex space-x-4 mb-8">
+                        <button onclick="updateChart('all')" class="px-4 py-2 bg-text-main text-white text-sm rounded hover:bg-gray-800 transition shadow-md">All Skills</button>
+                        <button onclick="updateChart('creative')" class="px-4 py-2 bg-white text-text-main border border-gray-300 text-sm rounded hover:bg-gray-50 transition">Creative</button>
+                        <button onclick="updateChart('strategic')" class="px-4 py-2 bg-white text-text-main border border-gray-300 text-sm rounded hover:bg-gray-50 transition">Strategic</button>
+                    </div>
+
+                    <div id="skill-description" class="p-6 bg-white rounded-lg border-l-4 border-accent-primary shadow-sm">
+                        <h3 class="font-bold text-lg mb-2">Copywriting & Content Development</h3>
+                        <p class="text-sm text-text-muted">
+                            My primary strength. I specialize in turning abstract concepts into clear, engaging narratives suitable for blogs, social media, and educational materials.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Experience Timeline -->
+    <section class="py-20 bg-white">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="font-serif text-3xl font-bold text-text-main mb-12 text-center">Professional Journey</h2>
+            
+            <div class="relative border-l-2 border-gray-200 ml-4 md:ml-0 space-y-12">
+                
+                <!-- Timeline Item 1 -->
+                <div class="relative pl-8 md:pl-0">
+                    <!-- Dot -->
+                    <div class="absolute -left-[9px] top-0 w-5 h-5 bg-accent-primary rounded-full border-4 border-white shadow-sm md:left-1/2 md:-ml-[10px]"></div>
+                    
+                    <div class="md:grid md:grid-cols-2 md:gap-12">
+                        <!-- Date (Left on Desktop) -->
+                        <div class="md:text-right mb-2 md:mb-0">
+                            <span class="inline-block px-3 py-1 bg-gray-100 text-text-main text-xs font-bold rounded-full mb-2">2025 - Present</span>
+                            <h3 class="font-serif text-xl font-bold text-text-main">Copywriter (Intern)</h3>
+                            <p class="text-sm text-text-muted font-medium">Tech Education Brand | Abuja</p>
+                        </div>
+                        
+                        <!-- Content (Right on Desktop) -->
+                        <div class="bg-warm-bg p-6 rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+                            <p class="text-text-muted text-sm mb-4">
+                                Currently crafting educational and promotional content to drive tech awareness.
+                            </p>
+                            <ul class="space-y-2 text-sm text-text-main">
+                                <li class="flex items-start">
+                                    <span class="text-accent-primary mr-2">➜</span>
+                                    <span>Crafting engaging copy for social media & campaigns.</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="text-accent-primary mr-2">➜</span>
+                                    <span>Developing scripts for tech awareness videos.</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="text-accent-primary mr-2">➜</span>
+                                    <span>Contributing to strategy and content planning.</span>
+                                </li>
+                            </ul>
+                            <div class="mt-4 pt-4 border-t border-gray-200">
+                                <span class="text-xs font-bold text-accent-secondary">Key Win:</span>
+                                <span class="text-xs text-text-muted">Enhanced engagement levels across multiple campaign posts.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Timeline Item 2 (Education) -->
+                <div class="relative pl-8 md:pl-0">
+                    <div class="absolute -left-[9px] top-0 w-5 h-5 bg-gray-300 rounded-full border-4 border-white shadow-sm md:left-1/2 md:-ml-[10px]"></div>
+                    
+                    <div class="md:grid md:grid-cols-2 md:gap-12">
+                        <div class="md:text-right mb-2 md:mb-0">
+                            <span class="inline-block px-3 py-1 bg-gray-100 text-gray-500 text-xs font-bold rounded-full mb-2">2021 - 2024</span>
+                            <h3 class="font-serif text-xl font-bold text-text-main">B.Sc. International Relations</h3>
+                            <p class="text-sm text-text-muted font-medium">University Graduate</p>
+                        </div>
+                        <div class="md:mt-2">
+                             <p class="text-sm text-text-muted italic">
+                                Built a foundation in research, communication, and understanding global perspectives.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Projects / Portfolio -->
+    <section id="projects" class="py-20 bg-warm-bg">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-12">
+                <div>
+                    <h2 class="font-serif text-3xl font-bold text-text-main mb-2">Selected Work</h2>
+                    <p class="text-text-muted max-w-xl">A glimpse into my writing style: educational, accessible, and engaging.</p>
+                </div>
+                <div class="mt-4 md:mt-0">
+                    <span class="text-xs font-bold tracking-widest text-accent-primary uppercase">Portfolio</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                
+                <!-- Project Card 1 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 group">
+                    <div class="h-2 bg-accent-primary"></div>
+                    <div class="p-8">
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="px-2 py-1 bg-orange-100 text-orange-800 text-xs font-bold rounded">Medium Article</span>
+                            <span class="text-2xl group-hover:scale-110 transition-transform">🎓</span>
+                        </div>
+                        <h3 class="font-bold text-lg mb-3 leading-snug group-hover:text-accent-primary transition-colors">Why Most Students Fail at Learning Tech in 2025</h3>
+                        <p class="text-sm text-text-muted mb-6">
+                            A deep dive into the common pitfalls of self-learning in tech and actionable strategies to overcome them.
+                        </p>
+                        <a href="https://medium.com/@edusproute/why-most-students-fail-at-learning-tech-in-2025-and-how-you-can-beat-the-odds-6e52cc6f6963" target="_blank" class="inline-flex items-center text-sm font-bold text-text-main hover:text-accent-primary transition-colors">
+                            Read on Medium <span class="ml-2">→</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Project Card 2 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 group">
+                    <div class="h-2 bg-accent-secondary"></div>
+                    <div class="p-8">
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs font-bold rounded">Medium Article</span>
+                            <span class="text-2xl group-hover:scale-110 transition-transform">🔒</span>
+                        </div>
+                        <h3 class="font-bold text-lg mb-3 leading-snug group-hover:text-accent-secondary transition-colors">Cybersecurity Isn’t Just for Hackers</h3>
+                        <p class="text-sm text-text-muted mb-6">
+                            Simplifying complex cybersecurity concepts for the everyday user. Demystifying digital safety.
+                        </p>
+                        <a href="https://medium.com/@edusproute/cybersecurity-isnt-just-for-hackers-it-s-for-you-too-2800c586384b" target="_blank" class="inline-flex items-center text-sm font-bold text-text-main hover:text-accent-secondary transition-colors">
+                            Read on Medium <span class="ml-2">→</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Project Card 3 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 group">
+                    <div class="h-2 bg-gray-600"></div>
+                    <div class="p-8">
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="px-2 py-1 bg-gray-100 text-gray-800 text-xs font-bold rounded">Google Doc</span>
+                            <span class="text-2xl group-hover:scale-110 transition-transform">📂</span>
+                        </div>
+                        <h3 class="font-bold text-lg mb-3 leading-snug group-hover:text-gray-600 transition-colors">Additional Copy Samples</h3>
+                        <p class="text-sm text-text-muted mb-6">
+                            A curated collection of promotional posts, social media captions, and short-form copy.
+                        </p>
+                        <a href="https://docs.google.com/document/d/1zwuqc5_8jAA8S00Jhqu6iD1iy5ON8dp-/edit" target="_blank" class="inline-flex items-center text-sm font-bold text-text-main hover:text-gray-600 transition-colors">
+                            View Document <span class="ml-2">→</span>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer / Contact -->
+    <footer id="contact" class="bg-text-main text-white py-16">
+        <div class="max-w-4xl mx-auto px-4 text-center">
+            <h2 class="font-serif text-3xl font-bold mb-6">Let's Create Something Great</h2>
+            <p class="text-gray-400 mb-8 max-w-lg mx-auto">
+                Whether you need a brand voice overhaul, SEO articles, or engaging social scripts, I'm ready to help you tell your story.
+            </p>
+            
+            <div class="flex flex-col md:flex-row justify-center gap-6 mb-12">
+                <a href="mailto:emamatthew13@gmail.com" class="flex items-center justify-center px-6 py-3 bg-accent-primary hover:bg-orange-600 rounded-lg transition-colors font-medium">
+                    <span class="mr-2">📧</span> emamatthew13@gmail.com
+                </a>
+                <a href="https://linkedin.com/in/emmanuel-mattthew-64b387330" target="_blank" class="flex items-center justify-center px-6 py-3 bg-gray-700 hover:bg-gray-600 rounded-lg transition-colors font-medium">
+                    <span class="mr-2">🔗</span> Connect on LinkedIn
+                </a>
+            </div>
+
+            <div class="border-t border-gray-800 pt-8 text-sm text-gray-500">
+                <p>&copy; 2025 Emmanuel Matthew. All rights reserved.</p>
+                <p class="mt-2 text-xs">Abuja, Nigeria</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript for Logic and Charts -->
+    <script>
+        // --- Mobile Menu Toggle ---
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+
+        btn.addEventListener('click', () => {
+            menu.classList.toggle('hidden');
+        });
+
+        // --- Smooth Scrolling for Anchors ---
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                menu.classList.add('hidden'); // Close mobile menu if open
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // --- Skills Radar Chart Configuration ---
+        const ctx = document.getElementById('skillsChart').getContext('2d');
+        
+        // Data configurations
+        const allData = [90, 85, 80, 75, 85, 70]; // Copywriting, Storytelling, Research, SEO, Brand Voice, Social Media
+        const creativeData = [95, 90, 60, 50, 85, 75]; // Emphasize creative aspects
+        const strategicData = [70, 75, 90, 85, 80, 65]; // Emphasize analytic aspects
+        
+        const labels = ['Copywriting', 'Storytelling', 'Research', 'SEO', 'Brand Voice', 'Social Media'];
+
+        let skillsChart = new Chart(ctx, {
+            type: 'radar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Skill Proficiency Level',
+                    data: allData,
+                    fill: true,
+                    backgroundColor: 'rgba(192, 86, 33, 0.2)', // Accent Primary transparent
+                    borderColor: '#C05621',
+                    pointBackgroundColor: '#C05621',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: '#C05621'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                elements: {
+                    line: {
+                        borderWidth: 2
+                    }
+                },
+                scales: {
+                    r: {
+                        angleLines: {
+                            display: true,
+                            color: 'rgba(0,0,0,0.1)'
+                        },
+                        suggestedMin: 0,
+                        suggestedMax: 100,
+                        ticks: {
+                            display: false, // Hide numbers for cleaner look
+                            stepSize: 20
+                        },
+                        pointLabels: {
+                            font: {
+                                size: 12,
+                                family: 'Inter'
+                            },
+                            color: '#2D3748'
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(45, 55, 72, 0.9)',
+                        titleFont: { family: 'Inter', size: 13 },
+                        bodyFont: { family: 'Inter', size: 12 },
+                        padding: 10,
+                        callbacks: {
+                            label: function(context) {
+                                return context.label + ': ' + context.raw + '%';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // --- Chart Update Logic ---
+        const descriptionBox = document.getElementById('skill-description');
+        const descriptions = {
+            'all': {
+                title: 'Holistic Approach',
+                text: 'My expertise lies at the intersection of creative writing and strategic marketing. I blend storytelling with data-driven insights.'
+            },
+            'creative': {
+                title: 'Creative Core',
+                text: 'I excel at "The Hook". Whether it is a script or a social caption, I focus on capturing attention and evoking emotion.'
+            },
+            'strategic': {
+                title: 'Strategic Foundation',
+                text: 'Content without purpose is just noise. I use SEO, detailed research, and audience insights to ensure every word serves a business goal.'
+            }
+        };
+
+        function updateChart(type) {
+            let newData;
+            
+            // Update Data
+            if (type === 'creative') {
+                newData = creativeData;
+                skillsChart.data.datasets[0].backgroundColor = 'rgba(44, 82, 130, 0.2)'; // Blue tint
+                skillsChart.data.datasets[0].borderColor = '#2C5282';
+                skillsChart.data.datasets[0].pointBackgroundColor = '#2C5282';
+            } else if (type === 'strategic') {
+                newData = strategicData;
+                skillsChart.data.datasets[0].backgroundColor = 'rgba(72, 187, 120, 0.2)'; // Green tint
+                skillsChart.data.datasets[0].borderColor = '#48BB78';
+                skillsChart.data.datasets[0].pointBackgroundColor = '#48BB78';
+            } else {
+                newData = allData;
+                skillsChart.data.datasets[0].backgroundColor = 'rgba(192, 86, 33, 0.2)'; // Original Orange
+                skillsChart.data.datasets[0].borderColor = '#C05621';
+                skillsChart.data.datasets[0].pointBackgroundColor = '#C05621';
+            }
+
+            skillsChart.data.datasets[0].data = newData;
+            skillsChart.update();
+
+            // Update Text Description
+            // Simple fade effect
+            descriptionBox.style.opacity = '0.5';
+            setTimeout(() => {
+                descriptionBox.querySelector('h3').innerText = descriptions[type].title;
+                descriptionBox.querySelector('p').innerText = descriptions[type].text;
+                descriptionBox.style.opacity = '1';
+                
+                // Update border color based on type
+                if (type === 'creative') descriptionBox.className = "p-6 bg-white rounded-lg border-l-4 border-blue-800 shadow-sm transition-all";
+                else if (type === 'strategic') descriptionBox.className = "p-6 bg-white rounded-lg border-l-4 border-green-500 shadow-sm transition-all";
+                else descriptionBox.className = "p-6 bg-white rounded-lg border-l-4 border-accent-primary shadow-sm transition-all";
+
+            }, 200);
+        }
+
+    </script>
+</body>
+</html>
